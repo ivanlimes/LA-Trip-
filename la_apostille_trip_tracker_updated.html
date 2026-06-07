@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LA Birth Certificate + Apostille Trip Tracker</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --panel-2: #eef2f7;
+      --text: #172033;
+      --muted: #5d6b82;
+      --border: #d8dee9;
+      --accent: #165dff;
+      --accent-2: #0b7a55;
+      --warning: #b7791f;
+      --danger: #b42318;
+      --success: #067647;
+      --shadow: 0 14px 35px rgba(15, 23, 42, 0.09);
+      --tab: #e8eef8;
+      --tab-active: #165dff;
+      --tab-active-text: #ffffff;
+      --input: #ffffff;
+      --focus: 0 0 0 3px rgba(22, 93, 255, 0.22);
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0f1522;
+      --panel: #172033;
+      --panel-2: #202b40;
+      --text: #f4f7fb;
+      --muted: #c2ccdc;
+      --border: #34435c;
+      --accent: #8bb6ff;
+      --accent-2: #63d6a7;
+      --warning: #f3c969;
+      --danger: #ff8a80;
+      --success: #7ee3b1;
+      --shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+      --tab: #1d273a;
+      --tab-active: #8bb6ff;
+      --tab-active-text: #08111f;
+      --input: #111827;
+      --focus: 0 0 0 3px rgba(139, 182, 255, 0.25);
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+    }
+
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 22px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      z-index: 10;
+    }
+
+    main {
+      padding: 30px;
+      max-width: 1180px;
+      width: 100%;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: var(--tab-active-text);
+      font-weight: 900;
+      font-size: 20px;
+      flex: 0 0 auto;
+    }
+
+    h1, h2, h3 {
+      line-height: 1.15;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 21px;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .trip-meta {
+      margin: 18px 0;
+      padding: 14px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-row:last-child {
+      border-bottom: 0;
+    }
+
+    .meta-row span:first-child {
+      color: var(--muted);
+    }
+
+    .theme-toggle {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      margin: 4px 0 16px;
+      min-height: 44px;
+    }
+
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--tab);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px 13px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 44px;
+      transition: 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      transform: translateX(2px);
+    }
+
+    .tab-btn.active {
+      background: var(--tab-active);
+      color: var(--tab-active-text);
+      border-color: transparent;
+    }
+
+    .mobile-quick-nav {
+      display: none;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      gap: 8px;
+      padding: 10px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 9;
+    }
+
+    .quick-nav-btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 900;
+      min-height: 44px;
+      padding: 9px 10px;
+    }
+
+    .quick-nav-btn.active {
+      background: var(--tab-active);
+      border-color: transparent;
+      color: var(--tab-active-text);
+    }
+
+    .theme-toggle:focus-visible,
+    .tab-btn:focus-visible,
+    .quick-nav-btn:focus-visible,
+    .button:focus-visible,
+    .status-select:focus-visible,
+    input[type="text"]:focus-visible,
+    textarea:focus-visible {
+      outline: none;
+      box-shadow: var(--focus);
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 16px;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(22,93,255,0.13), rgba(11,122,85,0.12));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .hero h2 {
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 900px;
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: var(--muted);
+      margin: 6px 0;
+    }
+
+    .command-card {
+      border-color: color-mix(in srgb, var(--accent) 36%, var(--border));
+    }
+
+    .command-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .next-action {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .next-action p {
+      margin: 4px 0;
+    }
+
+    .command-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .command-value {
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 950;
+      margin: 4px 0;
+    }
+
+    .storage-status {
+      align-items: center;
+      color: var(--muted);
+      display: flex;
+      font-size: 13px;
+      font-weight: 800;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .storage-dot {
+      background: var(--success);
+      border-radius: 999px;
+      height: 9px;
+      width: 9px;
+    }
+
+    .storage-status.warning .storage-dot {
+      background: var(--warning);
+    }
+
+    .storage-status.error .storage-dot {
+      background: var(--danger);
+    }
+
+    .stat {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--accent);
+      margin: 8px 0 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-weight: 900;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      margin: 2px 6px 2px 0;
+    }
+
+    .badge.green {
+      color: var(--success);
+    }
+
+    .badge.yellow {
+      color: var(--warning);
+    }
+
+    .badge.red {
+      color: var(--danger);
+    }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+    }
+
+    .time-row {
+      display: grid;
+      grid-template-columns: 145px 1fr auto;
+      gap: 14px;
+      align-items: start;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .time {
+      font-weight: 950;
+      color: var(--accent);
+      font-size: 16px;
+    }
+
+    .time-row h3 {
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+
+    .time-row p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .status-select,
+    input[type="text"],
+    textarea {
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-weight: 700;
+      min-width: 135px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      font-weight: 500;
+      resize: vertical;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 13px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 10px;
+    }
+
+    .check-item input {
+      margin-top: 4px;
+      transform: scale(1.18);
+      accent-color: var(--accent);
+    }
+
+    .check-item label {
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .check-item p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .progress-wrap {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 18px;
+      overflow: hidden;
+      margin: 12px 0 4px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.2s ease;
+    }
+
+    .warning-box {
+      border-left: 6px solid var(--warning);
+      background: rgba(183, 121, 31, 0.12);
+      border-radius: 10px;
+      padding: 15px 16px;
+      margin: 16px 0;
+    }
+
+    .danger-box {
+      border-left: 6px solid var(--danger);
+      background: rgba(180, 35, 24, 0.12);
+      border-radius: 10px;
+      padding: 15px 16px;
+      margin: 16px 0;
+    }
+
+    .success-box {
+      border-left: 6px solid var(--success);
+      background: rgba(6, 118, 71, 0.12);
+      border-radius: 10px;
+      padding: 15px 16px;
+      margin: 16px 0;
+    }
+
+    .address {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 10px;
+      overflow-wrap: break-word;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--panel-2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .button.primary {
+      background: var(--accent);
+      color: var(--tab-active-text);
+      border-color: transparent;
+    }
+
+    .button.danger {
+      background: transparent;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .button:hover {
+      text-decoration: none;
+      filter: brightness(0.98);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    .table-hint {
+      color: var(--muted);
+      display: none;
+      font-size: 12px;
+      font-weight: 800;
+      margin: 8px 0 0;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .risk-meter {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .risk-step {
+      text-align: center;
+      border: 1px solid var(--border);
+      padding: 12px 8px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-weight: 900;
+      background: var(--panel-2);
+    }
+
+    .risk-step.active.green {
+      background: rgba(6, 118, 71, 0.14);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .risk-step.active.yellow {
+      background: rgba(183, 121, 31, 0.14);
+      color: var(--warning);
+      border-color: var(--warning);
+    }
+
+    .risk-step.active.red {
+      background: rgba(180, 35, 24, 0.14);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 12px;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .form-row label {
+      font-weight: 900;
+    }
+
+    .footer {
+      color: var(--muted);
+      margin: 30px 0 0;
+      font-size: 13px;
+    }
+
+    .print-overview {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: static;
+        height: auto;
+      }
+
+      .mobile-quick-nav {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      main {
+        padding: 18px;
+      }
+
+      .grid.two, .grid.three {
+        grid-template-columns: 1fr;
+      }
+
+      .command-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .time-row {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      th,
+      td {
+        min-width: 145px;
+      }
+
+      .table-hint {
+        display: block;
+      }
+    }
+
+    @media print {
+      @page {
+        size: letter;
+        margin: 0.55in;
+      }
+
+      aside,
+      .mobile-quick-nav,
+      main > .section,
+      .theme-toggle,
+      .btn-row,
+      .status-select,
+      .button.danger {
+        display: none !important;
+      }
+
+      :root,
+      body {
+        --bg: #ffffff;
+        --panel: #ffffff;
+        --panel-2: #f3f5f8;
+        --text: #111827;
+        --muted: #4b5563;
+        --border: #cbd5e1;
+        --accent: #164eb8;
+        --accent-2: #0f766e;
+        --warning: #92400e;
+        --danger: #991b1b;
+        --success: #166534;
+        --shadow: none;
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+
+      .app {
+        display: block;
+        min-height: auto;
+      }
+
+      main {
+        max-width: none;
+        padding: 0;
+      }
+
+      .print-overview {
+        display: block !important;
+        font-size: 10.5pt;
+        line-height: 1.35;
+      }
+
+      .print-header {
+        border-bottom: 2px solid #111827;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+      }
+
+      .print-kicker {
+        color: #164eb8;
+        font-size: 9pt;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        margin: 0 0 5px;
+        text-transform: uppercase;
+      }
+
+      .print-header h1 {
+        color: #111827;
+        font-size: 24pt;
+        margin: 0 0 5px;
+      }
+
+      .print-header p {
+        color: #4b5563;
+        margin: 0;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .print-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 10px;
+        break-inside: avoid;
+      }
+
+      .print-card h2,
+      .print-card h3 {
+        color: #111827;
+        font-size: 12pt;
+        margin: 0 0 6px;
+      }
+
+      .print-card p {
+        color: #374151;
+        margin: 3px 0;
+      }
+
+      .print-stat {
+        color: #164eb8;
+        font-size: 19pt;
+        font-weight: 900;
+        line-height: 1.1;
+        margin: 4px 0;
+      }
+
+      .print-section {
+        margin-top: 14px;
+        break-inside: avoid;
+      }
+
+      .print-section h2 {
+        border-bottom: 1px solid #cbd5e1;
+        color: #111827;
+        font-size: 13pt;
+        margin: 0 0 8px;
+        padding-bottom: 4px;
+      }
+
+      .print-overview table {
+        border-collapse: collapse;
+        border-radius: 0;
+        font-size: 9.5pt;
+      }
+
+      .print-overview th,
+      .print-overview td {
+        border: 1px solid #cbd5e1;
+        padding: 6px 7px;
+      }
+
+      .print-overview th {
+        background: #eef2f7 !important;
+        color: #111827;
+        letter-spacing: 0.03em;
+      }
+
+      .print-notes {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        color: #111827;
+        min-height: 42px;
+        padding: 8px;
+        white-space: pre-wrap;
+      }
+
+      .print-muted {
+        color: #4b5563;
+      }
+
+      .print-footer {
+        border-top: 1px solid #cbd5e1;
+        color: #4b5563;
+        font-size: 8.5pt;
+        margin-top: 14px;
+        padding-top: 8px;
+      }
+
+      .card, .hero, .time-row, .check-item {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="brand-mark">LA</div>
+        <div>
+          <h1>Apostille Day Tracker</h1>
+          <p class="subtitle">Lawndale → Norwalk → Downtown L.A.</p>
+        </div>
+      </div>
+
+      <div class="trip-meta">
+        <div class="meta-row"><span>Date</span><strong>Thu, June 11, 2026</strong></div>
+        <div class="meta-row"><span>Start</span><strong>10:00 a.m.</strong></div>
+        <div class="meta-row"><span>Hard target</span><strong>Leave Norwalk by 12:15 p.m.</strong></div>
+        <div class="meta-row"><span>Exit Downtown</span><strong>Before 3:30 p.m.</strong></div>
+      </div>
+
+      <button class="theme-toggle" id="themeToggle">Switch to Dark Mode</button>
+
+      <nav aria-label="Tool tabs">
+        <button class="tab-btn active" data-tab="overview">Overview</button>
+        <button class="tab-btn" data-tab="timeline">Timeline</button>
+        <button class="tab-btn" data-tab="checklist">Checklist</button>
+        <button class="tab-btn" data-tab="norwalk">Norwalk Office</button>
+        <button class="tab-btn" data-tab="apostille">Apostille Office</button>
+        <button class="tab-btn" data-tab="traffic">Traffic Plan</button>
+        <button class="tab-btn" data-tab="translation">Translation</button>
+        <button class="tab-btn" data-tab="translation-rules">Translation Rules</button>
+        <button class="tab-btn" data-tab="notes">Notes</button>
+      </nav>
+
+      <p class="small-note">
+        Progress, notes, and checked items save automatically in this browser.
+      </p>
+      <div class="storage-status" id="storageStatus" aria-live="polite">
+        <span class="storage-dot" aria-hidden="true"></span>
+        <span id="storageStatusText">Saved locally</span>
+      </div>
+    </aside>
+
+    <div class="mobile-quick-nav" aria-label="Quick navigation">
+      <button class="quick-nav-btn active" data-tab="overview">Today</button>
+      <button class="quick-nav-btn" data-tab="timeline">Plan</button>
+      <button class="quick-nav-btn" data-tab="traffic">Traffic</button>
+      <button class="quick-nav-btn" data-tab="notes">Notes</button>
+    </div>
+
+    <main>
+      <div class="print-overview" id="printOverview" aria-label="Printable trip overview">
+        <div class="print-header">
+          <p class="print-kicker">LA Birth Certificate + Apostille Trip Tracker</p>
+          <h1>Same-Day Apostille Trip Overview</h1>
+          <p>Lawndale to Norwalk to Downtown Los Angeles | Thursday, June 11, 2026</p>
+        </div>
+
+        <div class="print-grid">
+          <div class="print-card">
+            <h2>Trip Summary</h2>
+            <p><strong>Start:</strong> Leave Lawndale at 10:00 a.m.</p>
+            <p><strong>Hard target:</strong> Leave Norwalk by 12:15 p.m.</p>
+            <p><strong>Exit goal:</strong> Leave Downtown before 3:30 p.m.</p>
+            <p><strong>Country of use:</strong> Colombia</p>
+          </div>
+          <div class="print-card">
+            <h2>Current Status</h2>
+            <div class="print-stat" id="printProgress">0% complete</div>
+            <p><strong>Next:</strong> <span id="printNextAction">Confirm IDs, payment, appointment details, and document names.</span></p>
+            <p><strong>Deadline:</strong> <span id="printNextDeadline">10:00 a.m.</span></p>
+            <p id="printRisk">Traffic risk: Good if you leave Norwalk by 12:15 p.m.</p>
+            <p id="printGenerated" class="print-muted">Prepared from saved tracker data.</p>
+          </div>
+        </div>
+
+        <div class="print-grid">
+          <div class="print-card">
+            <h3>Norwalk Office</h3>
+            <p>L.A. County Registrar-Recorder / County Clerk</p>
+            <p>12400 Imperial Hwy., Norwalk, CA 90650</p>
+            <p><strong>Ask for:</strong> Authorized certified copies for international use and apostille.</p>
+          </div>
+          <div class="print-card">
+            <h3>Apostille Office</h3>
+            <p>California Secretary of State, Los Angeles Office</p>
+            <p>300 South Spring Street, Los Angeles, CA 90013</p>
+            <p><strong>Ask for:</strong> Apostilles for California birth certificates. Country of use: Colombia.</p>
+          </div>
+        </div>
+
+        <div class="print-section">
+          <h2>Critical Timeline</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Step</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="printTimelineRows"></tbody>
+          </table>
+        </div>
+
+        <div class="print-section">
+          <h2>Checklist Snapshot</h2>
+          <p id="printChecklistSummary"></p>
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="printChecklistRows"></tbody>
+          </table>
+        </div>
+
+        <div class="print-section">
+          <h2>Route Rules</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Leg</th>
+                <th>Target Window</th>
+                <th>Rule</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Lawndale to Norwalk</td>
+                <td>10:00-11:00 a.m.</td>
+                <td>Leave on time and use live navigation.</td>
+              </tr>
+              <tr>
+                <td>Norwalk to Downtown L.A.</td>
+                <td>12:15-1:20 p.m.</td>
+                <td>Go directly to the Secretary of State office.</td>
+              </tr>
+              <tr>
+                <td>Downtown L.A. to Lawndale</td>
+                <td>Before 3:30 p.m.</td>
+                <td>Leave before afternoon congestion builds.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="print-section">
+          <h2>Translation Rule</h2>
+          <div class="print-card">
+            <p><strong>Correct sequence:</strong> California birth certificate, California apostille, then official Spanish translation of the full packet.</p>
+            <p><strong>Colombia use:</strong> A translation done in Colombia by a Colombian official translator usually does not need its own apostille. A translation made outside Colombia may need apostille or legalization before use in Colombia.</p>
+          </div>
+        </div>
+
+        <div class="print-section">
+          <h2>Saved Notes</h2>
+          <div class="print-notes" id="printNotes">No notes entered.</div>
+        </div>
+
+        <p class="print-footer">
+          Planning tool only. Final requirements can vary by the receiving Colombian notary, court, government office, bank, or property authority.
+        </p>
+      </div>
+
+      <section id="overview" class="section active">
+        <div class="hero">
+          <h2>The mission</h2>
+          <p>
+            Get authorized certified birth certificates in Norwalk, then get California apostilles in Downtown L.A. the same day. The plan works if Norwalk is handled cleanly and you are heading to Downtown by 12:15 p.m.
+          </p>
+        </div>
+
+        <div class="card command-card">
+          <h3>Now / next</h3>
+          <div class="command-grid">
+            <div class="next-action">
+              <div class="command-label">Current phase</div>
+              <div class="command-value" id="currentPhase">Prepare to leave</div>
+              <p id="nextActionText">Confirm IDs, payment, appointment details, and document names before leaving Lawndale.</p>
+            </div>
+            <div class="next-action">
+              <div class="command-label">Next deadline</div>
+              <div class="command-value" id="nextDeadline">10:00 a.m.</div>
+              <p id="nextRiskText">Leave Lawndale on time to protect the Norwalk and Downtown windows.</p>
+              <div class="btn-row">
+                <button class="button primary" data-tab-jump="timeline">Open timeline</button>
+                <button class="button" data-tab-jump="traffic">Check traffic risk</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid three">
+          <div class="card">
+            <h3>Best start</h3>
+            <div class="stat">10:00 a.m.</div>
+            <p>Leave Lawndale sharp. Do not let “around 10” become 10:30.</p>
+          </div>
+          <div class="card">
+            <h3>Danger line</h3>
+            <div class="stat">12:15 p.m.</div>
+            <p>Leave Norwalk by this time to protect the Downtown apostille window.</p>
+          </div>
+          <div class="card">
+            <h3>Exit goal</h3>
+            <div class="stat">3:00 p.m.</div>
+            <p>Try to leave Downtown before afternoon congestion becomes difficult.</p>
+          </div>
+        </div>
+
+        <div class="warning-box">
+          <strong>Core rule:</strong> Birth certificates must come first. The Secretary of State cannot apostille documents you do not have yet.
+        </div>
+
+        <div class="card">
+          <h3>Overall progress</h3>
+          <p id="progressText">0% complete</p>
+          <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+          <div class="btn-row">
+            <button class="button" id="printBtn">Print overview</button>
+            <button class="button danger" id="resetBtn">Reset saved progress</button>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top:16px;">
+          <div class="card">
+            <h3>Route links</h3>
+            <div class="btn-row">
+              <a class="button primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/Lawndale,+CA/12400+Imperial+Hwy,+Norwalk,+CA+90650">Lawndale → Norwalk</a>
+              <a class="button primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/12400+Imperial+Hwy,+Norwalk,+CA+90650/300+S+Spring+St,+Los+Angeles,+CA+90013">Norwalk → Secretary of State</a>
+              <a class="button primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/300+S+Spring+St,+Los+Angeles,+CA+90013/Lawndale,+CA">Downtown → Lawndale</a>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Decision rule</h3>
+            <p><strong>Green:</strong> leaving Norwalk by 12:15 p.m.</p>
+            <p><strong>Yellow:</strong> leaving Norwalk by 12:45 p.m.</p>
+            <p><strong>Red:</strong> still in Norwalk after 1:15 p.m.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="timeline" class="section">
+        <div class="hero">
+          <h2>Timeline</h2>
+          <p>Use this as the live day-of tracker. Mark each step as you complete it.</p>
+        </div>
+
+        <div class="timeline">
+          <div class="time-row">
+            <div class="time">9:45 a.m.</div>
+            <div>
+              <h3>Be ready to leave</h3>
+              <p>IDs, appointment confirmation, payment, folder, and birth details should already be in the car or in hand.</p>
+            </div>
+            <select class="status-select save" data-key="status-ready">
+              <option>Not started</option>
+              <option>In progress</option>
+              <option>Done</option>
+            </select>
+          </div>
+
+          <div class="time-row">
+            <div class="time">10:00 a.m.</div>
+            <div>
+              <h3>Leave Lawndale</h3>
+              <p>Target route will likely use I-105 East, but use live navigation because one crash can change everything.</p>
+            </div>
+            <select class="status-select save" data-key="status-leave-lawndale">
+              <option>Not started</option>
+              <option>In progress</option>
+              <option>Done</option>
+            </select>
+          </div>
+
+          <div class="time-row">
+            <div class="time">10:35–11:00 a.m.</div>
+            <div>
+              <h3>Arrive Norwalk RR/CC</h3>
+              <p>Park, get inside, and do not waste time. This is the main bottleneck.</p>
+            </div>
+            <select class="status-select save" data-key="status-arrive-norwalk">
+              <option>Not started</option>
+              <option>In progress</option>
+              <option>Done</option>
+            </select>
+          </div>
+
+          <div class="time-row">
+            <div class="time">11:00 a.m.–12:00 p.m.</div>
+            <div>
+              <h3>Get authorized certified birth certificates</h3>
+              <p>Ask for authorized certified copies for international use/apostille. Inspect every spelling before leaving.</p>
+            </div>
+            <select class="status-select save" data-key="status-birth-certificates">
+              <option>Not started</option>
+              <option>In progress</option>
+              <option>Done</option>
+            </select>
+          </div>
+
+          <div class="time-row">
+            <div class="time">12:00–12:15 p.m.</div>
+            <div>
+              <h3>Leave Norwalk</h3>
+              <p>This is the key deadline. If you leave by 12:15, the day is still in good shape.</p>
+            </div>
+            <select class="status-select save" data-key="status-leave-norwalk">
+              <option>Not started</option>
+              <option>In progress</option>
+              <option>Done</option>
+            </select>
+          </div>
+
+          <div class="time-row">
+            <div class="time">12:45–1:20 p.m.</div>
+            <div>
+              <h3>Arrive Downtown L.A.</h3>
+              <p>Go straight to the Secretary of State apostille office. No lunch detours before this step.</p>
+            </div>
+            <select class="status-select save" data-key="status-arrive-dtla">
+              <option>Not started</option>
+              <option>In progress</option>
+              <option>Done</option>
+            </select>
+          </div>
+
+          <div class="time-row">
+            <div class="time">1:20–3:00 p.m.</div>
+            <div>
+              <h3>Get apostilles</h3>
+              <p>Same-day service is first-come, first-served. Keep the birth certificates clean and attached exactly as given.</p>
+            </div>
+            <select class="status-select save" data-key="status-apostille">
+              <option>Not started</option>
+              <option>In progress</option>
+              <option>Done</option>
+            </select>
+          </div>
+
+          <div class="time-row">
+            <div class="time">Before 3:30 p.m.</div>
+            <div>
+              <h3>Leave Downtown</h3>
+              <p>Afternoon traffic starts getting worse after this. Leaving before 3:30 keeps the return leg manageable.</p>
+            </div>
+            <select class="status-select save" data-key="status-leave-dtla">
+              <option>Not started</option>
+              <option>In progress</option>
+              <option>Done</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section id="checklist" class="section">
+        <div class="hero">
+          <h2>Checklist</h2>
+          <p>These are the items that prevent wasted driving, failed requests, and apostille problems.</p>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h3>Bring this</h3>
+            <div class="checklist">
+              <div class="check-item">
+                <input type="checkbox" class="save check-progress" data-key="id-user" id="id-user" />
+                <div><label for="id-user">Your valid photo ID</label><p>Driver license, state ID, or passport.</p></div>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="save check-progress" data-key="id-mother" id="id-mother" />
+                <div><label for="id-mother">Your mother’s valid photo ID</label><p>Important if she is requesting records as the parent.</p></div>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="save check-progress" data-key="appt-confirm" id="appt-confirm" />
+                <div><label for="appt-confirm">Norwalk appointment confirmation</label><p>Screenshot it and print it if possible.</p></div>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="save check-progress" data-key="payment" id="payment" />
+                <div><label for="payment">Payment card/check/money order</label><p>Bring more than one payment method. Do not rely only on cash.</p></div>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="save check-progress" data-key="folder" id="folder" />
+                <div><label for="folder">Folder/envelope</label><p>Keep the certified copies and apostilles clean, flat, and together.</p></div>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="save check-progress" data-key="pen" id="pen" />
+                <div><label for="pen">Pen</label><p>Simple, but it saves time.</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Document details to verify</h3>
+            <div class="checklist">
+              <div class="check-item">
+                <input type="checkbox" class="save check-progress" data-key="spell-user" id="spell-user" />
+                <div><label for="spell-user">Your full name is correct</label><p>Match future Colombian/legal documents as closely as possible.</p></div>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="save check-progress" data-key="spell-brother" id="spell-brother" />
+                <div><label for="spell-brother">Your brother’s full name is correct</label><p>Check spelling, middle names, and suffixes.</p></div>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="save check-progress" data-key="spell-father" id="spell-father" />
+                <div><label for="spell-father">Father’s name is correct</label><p>This is critical for Colombian property/inheritance proof.</p></div>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="save check-progress" data-key="spell-mother" id="spell-mother" />
+                <div><label for="spell-mother">Mother’s name is correct</label><p>Verify every letter before leaving the counter.</p></div>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="save check-progress" data-key="authorized-copy" id="authorized-copy" />
+                <div><label for="authorized-copy">It is an authorized certified copy</label><p>Not an informational copy.</p></div>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="save check-progress" data-key="seal-clear" id="seal-clear" />
+                <div><label for="seal-clear">Seal/signature is clear</label><p>The apostille depends on the official signature/seal.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="norwalk" class="section">
+        <div class="hero">
+          <h2>Norwalk birth certificate stop</h2>
+          <p>Get the certified records here. This is the step that makes the apostille possible.</p>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h3>Office</h3>
+            <div class="address">
+              L.A. County Registrar-Recorder / County Clerk<br />
+              12400 Imperial Hwy.<br />
+              Norwalk, CA 90650
+            </div>
+            <div class="btn-row">
+              <a class="button primary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=12400+Imperial+Hwy,+Norwalk,+CA+90650">Open in Google Maps</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Exact wording to use</h3>
+            <p><strong>“We need authorized certified copies of birth records for international use and apostille.”</strong></p>
+            <p>Do not say “just a copy.” Do not accept an informational copy for Colombia or legal use.</p>
+          </div>
+        </div>
+
+        <div class="warning-box">
+          <strong>Before leaving Norwalk:</strong> inspect names, dates, parents’ names, document type, seal, and signature. If something is wrong, fix it there. Do not discover it Downtown.
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Ask / Check</th>
+              <th>Why it matters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Authorized certified copy</td>
+              <td>Required for serious legal, property, and international use.</td>
+            </tr>
+            <tr>
+              <td>Father’s full name</td>
+              <td>Key link for future Colombian inheritance/property matters.</td>
+            </tr>
+            <tr>
+              <td>Clear county official signature/seal</td>
+              <td>The California apostille authenticates the public official’s signature/seal.</td>
+            </tr>
+            <tr>
+              <td>Extra copies if budget allows</td>
+              <td>Useful backup if one packet is submitted or retained later.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="apostille" class="section">
+        <div class="hero">
+          <h2>Secretary of State apostille stop</h2>
+          <p>Go here after Norwalk. The country of use is Colombia.</p>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h3>Office</h3>
+            <div class="address">
+              California Secretary of State — Los Angeles Office<br />
+              300 South Spring Street<br />
+              Los Angeles, CA 90013
+            </div>
+            <div class="btn-row">
+              <a class="button primary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=300+S+Spring+St,+Los+Angeles,+CA+90013">Open in Google Maps</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Exact wording to use</h3>
+            <p><strong>“We need apostilles for these California birth certificates. The country of use is Colombia.”</strong></p>
+            <p>Do not detach, alter, laminate, or unstaple anything once the apostille is attached.</p>
+          </div>
+        </div>
+
+        <div class="success-box">
+          <strong>Correct order:</strong> Birth certificate → Apostille → Official Spanish translation.
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Bring</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Original certified birth certificates</td>
+              <td>The apostille must attach to the official document.</td>
+            </tr>
+            <tr>
+              <td>Apostille cover sheet</td>
+              <td>Needed for processing; country of use: Colombia.</td>
+            </tr>
+            <tr>
+              <td>Payment card/check/money order</td>
+              <td>Do not rely on cash.</td>
+            </tr>
+            <tr>
+              <td>Folder/envelope</td>
+              <td>Protect the final legal packet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="traffic" class="section">
+        <div class="hero">
+          <h2>Traffic plan</h2>
+          <p>Starting at 10:00 a.m. avoids the worst morning rush, but the day still depends on leaving Norwalk on time.</p>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h3>Enter actual Norwalk departure time</h3>
+            <p>This updates the risk meter. Use 24-hour format or regular time, for example: <strong>12:10 PM</strong>.</p>
+            <div class="form-row">
+              <label for="norwalkLeaveTime">Actual leave time</label>
+              <input type="text" id="norwalkLeaveTime" class="save" data-key="norwalkLeaveTime" placeholder="12:15 PM" />
+            </div>
+            <button class="button primary" id="riskBtn">Update risk</button>
+
+            <div class="risk-meter">
+              <div class="risk-step green active" id="riskGreen">Good<br />≤ 12:15</div>
+              <div class="risk-step yellow" id="riskYellow">Tight<br />≤ 12:45</div>
+              <div class="risk-step yellow" id="riskOrange">Risky<br />≤ 1:15</div>
+              <div class="risk-step red" id="riskRed">Bad<br />After 1:15</div>
+            </div>
+
+            <p id="riskText" style="font-weight:900;margin-top:12px;">Status: Good if you leave Norwalk by 12:15 p.m.</p>
+          </div>
+
+          <div class="card">
+            <h3>Traffic priorities</h3>
+            <p><span class="badge green">Best</span> Leave Lawndale at 10:00 a.m. sharp.</p>
+            <p><span class="badge yellow">Watch</span> Leave Norwalk by 12:15 p.m.</p>
+            <p><span class="badge red">Avoid</span> Leaving Downtown after 3:30 p.m.</p>
+            <p>Use live navigation for every leg. Do not force a route because it looked good the night before.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3>Route legs</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Leg</th>
+                <th>Target window</th>
+                <th>Rule</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Lawndale → Norwalk</td>
+                <td>10:00–11:00 a.m.</td>
+                <td>Leave on time. Use live navigation.</td>
+              </tr>
+              <tr>
+                <td>Norwalk → Downtown L.A.</td>
+                <td>12:15–1:20 p.m.</td>
+                <td>This is the most important leg.</td>
+              </tr>
+              <tr>
+                <td>Downtown L.A. → Lawndale</td>
+                <td>Before 3:30 p.m.</td>
+                <td>After this, traffic pain increases fast.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="danger-box">
+          <strong>Do not stop for lunch before the apostille.</strong> Eat after the Secretary of State step. That is the difference between efficient and unnecessarily stressful.
+        </div>
+      </section>
+
+      <section id="translation" class="section">
+        <div class="hero">
+          <h2>Translation after the apostille</h2>
+          <p>The translation step should happen after the apostille, not before.</p>
+        </div>
+
+        <div class="success-box">
+          <strong>Correct sequence:</strong> California birth certificate → California apostille → Spanish official translation of the full packet.
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h3>What to ask for</h3>
+            <p>
+              “Necesito traducción oficial al español de certificados de nacimiento de California con apostilla para uso legal en Colombia, posiblemente sucesión, propiedad o trámites notariales.”
+            </p>
+          </div>
+          <div class="card">
+            <h3>Plain English meaning</h3>
+            <p>
+              “I need an official Spanish translation of California birth certificates with apostille for legal use in Colombia, possibly inheritance, property, or notarial procedures.”
+            </p>
+          </div>
+        </div>
+
+        <div class="warning-box">
+          <strong>Do not use a random cheap translator</strong> unless the receiving Colombian office confirms they will accept it. For Colombia, the safer route is an official Spanish translation by a Colombian official translator.
+        </div>
+
+        <div class="card">
+          <h3>Does the translation itself need an apostille?</h3>
+          <p>
+            <strong>No, usually not if translated in Colombia by a Colombian official translator for use in Colombia.</strong>
+          </p>
+          <p>
+            <strong>Yes or possibly yes if the translation is made outside Colombia, including in the United States, and then used in Colombia.</strong>
+          </p>
+          <p>
+            See the <strong>Translation Rules</strong> tab for the full explanation and official links.
+          </p>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Translate</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Birth certificate</td>
+              <td>Shows parent-child relationship.</td>
+            </tr>
+            <tr>
+              <td>Apostille page</td>
+              <td>Shows the foreign public document was authenticated.</td>
+            </tr>
+            <tr>
+              <td>Seals, stamps, notes, attachments</td>
+              <td>Colombian notaries/courts may review the whole packet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+
+      <section id="translation-rules" class="section">
+        <div class="hero">
+          <h2>Translation & apostille rules for Colombia</h2>
+          <p>
+            This tab keeps the legal logic in one place so you do not get talked into paying for the wrong sequence later. The safest order is birth certificate first, apostille second, official Spanish translation third.
+          </p>
+        </div>
+
+        <div class="success-box">
+          <strong>Best sequence for Colombia:</strong><br />
+          Authorized certified California birth certificate → California apostille → official Spanish translation of the full packet.
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h3>Direct answer</h3>
+            <p>
+              <strong>The translation itself does not need to be apostilled if the translation is done in Colombia by a Colombian official translator and the document will be used in Colombia.</strong>
+            </p>
+            <p>
+              <strong>The translation may need apostille or legalization if the translation is made outside Colombia, such as in the United States, and then presented for legal use in Colombia.</strong>
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>The practical rule</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Where translation is made</th>
+                  <th>Used in Colombia?</th>
+                  <th>Apostille on translation?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Colombia</td>
+                  <td>Yes</td>
+                  <td><strong>No, usually not needed</strong></td>
+                </tr>
+                <tr>
+                  <td>United States or another country</td>
+                  <td>Yes</td>
+                  <td><strong>Yes / possibly required</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="warning-box">
+          <strong>Do not translate first.</strong> If you translate the birth certificate before getting the apostille, the apostille page will not be included in the translation. That can force you to pay twice.
+        </div>
+
+        <div class="card">
+          <h3>What the Colombian consulate / embassy generally provides</h3>
+          <p>
+            The Colombian consulate/embassy generally does not act as your translator. It provides the requirements: foreign documents must be apostilled or legalized, and documents not in Spanish must be translated by an authorized or official translator.
+          </p>
+          <p>
+            Use the consulate/embassy for requirements and appointments. Use a qualified official translator for the translation itself.
+          </p>
+          <div class="btn-row">
+            <a class="button primary" target="_blank" rel="noopener" href="https://www.cancilleria.gov.co/tt_ss/traducciones-oficiales">Colombia official translation guidance</a>
+            <a class="button primary" target="_blank" rel="noopener" href="https://www.cancilleria.gov.co/tt_ss/registro-civil-nacimiento">Colombia birth registration guidance</a>
+            <a class="button primary" target="_blank" rel="noopener" href="https://losangeles.consulado.gov.co/">Colombian Consulate in Los Angeles</a>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top:16px;">
+          <div class="card">
+            <h3>Exact wording to ask a translator</h3>
+            <p>
+              <strong>Spanish:</strong><br />
+              “Necesito traducción oficial al español de certificados de nacimiento de California con apostilla para uso legal en Colombia, posiblemente sucesión, propiedad o trámites notariales.”
+            </p>
+            <p>
+              <strong>English:</strong><br />
+              “I need an official Spanish translation of California birth certificates with apostille for legal use in Colombia, possibly inheritance, property, or notarial procedures.”
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>What must be translated</h3>
+            <ul>
+              <li>The birth certificate itself</li>
+              <li>The California apostille page</li>
+              <li>Any seals, stamps, certifications, or attached official notes</li>
+            </ul>
+            <p>
+              Tell the translator to translate the complete apostilled packet, not just the birth certificate text.
+            </p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3>Final rule to remember</h3>
+          <p>
+            <strong>For future Colombian property, inheritance, succession, notary, or legal matters:</strong> get the California birth certificate apostilled first, then use a Colombian official translator if the document will be used in Colombia.
+          </p>
+          <p>
+            The weak option is a random U.S. “certified translation” without confirming whether the receiving Colombian notary, court, bank, or government office will accept it.
+          </p>
+        </div>
+      </section>
+
+      <section id="notes" class="section">
+        <div class="hero">
+          <h2>Notes</h2>
+          <p>Use this for confirmation numbers, parking notes, names, and anything the clerk tells you.</p>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h3>Important names / spellings</h3>
+            <textarea class="save" data-key="namesNotes" placeholder="Father's full legal name, mother's full legal name, brother's full legal name..."></textarea>
+          </div>
+          <div class="card">
+            <h3>Appointment / receipt notes</h3>
+            <textarea class="save" data-key="apptNotes" placeholder="Appointment confirmation, receipt numbers, fees paid..."></textarea>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3>General notes</h3>
+          <textarea class="save" data-key="generalNotes" placeholder="Anything important from the day..."></textarea>
+        </div>
+
+        <p class="footer">
+          Planning tool only. Final requirements can vary by receiving Colombian notary, court, government office, bank, or property authority.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const quickNavButtons = document.querySelectorAll('.quick-nav-btn');
+    const tabJumpButtons = document.querySelectorAll('[data-tab-jump]');
+    const sections = document.querySelectorAll('.section');
+    const saveElements = document.querySelectorAll('.save');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const resetBtn = document.getElementById('resetBtn');
+    const printBtn = document.getElementById('printBtn');
+    const riskBtn = document.getElementById('riskBtn');
+    const riskText = document.getElementById('riskText');
+    const storageStatus = document.getElementById('storageStatus');
+    const storageStatusText = document.getElementById('storageStatusText');
+    const currentPhase = document.getElementById('currentPhase');
+    const nextActionText = document.getElementById('nextActionText');
+    const nextDeadline = document.getElementById('nextDeadline');
+    const nextRiskText = document.getElementById('nextRiskText');
+
+    const storagePrefix = 'laApostilleTracker:';
+    let storageAvailable = true;
+
+    const timelineSteps = [
+      {
+        key: 'status-ready',
+        phase: 'Prepare to leave',
+        deadline: '10:00 a.m.',
+        action: 'Confirm IDs, payment, appointment details, and document names before leaving Lawndale.',
+        risk: 'Leave Lawndale on time to protect the Norwalk and Downtown windows.'
+      },
+      {
+        key: 'status-leave-lawndale',
+        phase: 'Leave Lawndale',
+        deadline: '10:00 a.m.',
+        action: 'Start the drive to Norwalk and use live navigation instead of a fixed route.',
+        risk: 'A late start compresses every later step.'
+      },
+      {
+        key: 'status-arrive-norwalk',
+        phase: 'Get inside Norwalk',
+        deadline: '11:00 a.m.',
+        action: 'Park, enter the Registrar-Recorder / County Clerk office, and move directly to the appointment process.',
+        risk: 'Norwalk is the main bottleneck; avoid losing time here.'
+      },
+      {
+        key: 'status-birth-certificates',
+        phase: 'Secure certified records',
+        deadline: '12:00 p.m.',
+        action: 'Request authorized certified birth certificates for international use and inspect every name, seal, and signature.',
+        risk: 'The apostille office cannot help until the correct certified documents are in hand.'
+      },
+      {
+        key: 'status-leave-norwalk',
+        phase: 'Leave Norwalk',
+        deadline: '12:15 p.m.',
+        action: 'Leave Norwalk and go directly to the Secretary of State office in Downtown L.A.',
+        risk: 'This is the hard deadline for keeping same-day apostille odds strong.'
+      },
+      {
+        key: 'status-arrive-dtla',
+        phase: 'Arrive Downtown',
+        deadline: '1:20 p.m.',
+        action: 'Go straight to the Secretary of State apostille office. Delay lunch until after this step.',
+        risk: 'Every detour reduces the same-day apostille margin.'
+      },
+      {
+        key: 'status-apostille',
+        phase: 'Get apostilles',
+        deadline: '3:00 p.m.',
+        action: 'Request apostilles for the California birth certificates, country of use Colombia.',
+        risk: 'Keep the documents clean and attached exactly as issued.'
+      },
+      {
+        key: 'status-leave-dtla',
+        phase: 'Exit Downtown',
+        deadline: 'Before 3:30 p.m.',
+        action: 'Leave Downtown before afternoon congestion builds.',
+        risk: 'Leaving after 3:30 p.m. makes the return leg much harder.'
+      }
+    ];
+
+    function setStorageStatus(state, message) {
+      storageStatus.classList.remove('warning', 'error');
+      if (state !== 'ok') storageStatus.classList.add(state);
+      storageStatusText.textContent = message;
+    }
+
+    function save(key, value) {
+      try {
+        localStorage.setItem(storagePrefix + key, String(value));
+        if (storageAvailable) {
+          const stamp = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          setStorageStatus('ok', `Saved locally at ${stamp}`);
+        }
+        return true;
+      } catch (error) {
+        // Saving can be unavailable in private or locked-down browser sessions.
+        storageAvailable = false;
+        setStorageStatus('error', 'Local saving is unavailable in this browser session.');
+        return false;
+      }
+    }
+
+    function load(key) {
+      try {
+        return localStorage.getItem(storagePrefix + key);
+      } catch (error) {
+        storageAvailable = false;
+        setStorageStatus('error', 'Saved data cannot be read in this browser session.');
+        return null;
+      }
+    }
+
+    function setTheme(theme) {
+      const nextTheme = theme === 'dark' ? 'dark' : 'light';
+      root.setAttribute('data-theme', nextTheme);
+      save('theme', nextTheme);
+      themeToggle.textContent = nextTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+      themeToggle.setAttribute('aria-pressed', nextTheme === 'dark' ? 'true' : 'false');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const current = root.getAttribute('data-theme');
+      setTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    function activateTab(tab, persist = true) {
+      const section = document.getElementById(tab);
+      const button = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+
+      if (!section || !button) return;
+
+      tabButtons.forEach(btn => {
+        btn.classList.remove('active');
+        btn.removeAttribute('aria-current');
+      });
+      quickNavButtons.forEach(btn => btn.classList.remove('active'));
+      sections.forEach(item => item.classList.remove('active'));
+      button.classList.add('active');
+      button.setAttribute('aria-current', 'page');
+      section.classList.add('active');
+
+      quickNavButtons.forEach(btn => {
+        if (btn.dataset.tab === tab) btn.classList.add('active');
+      });
+
+      if (persist) {
+        save('activeTab', tab);
+      }
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+      btn.setAttribute('aria-controls', btn.dataset.tab);
+      btn.setAttribute('type', 'button');
+      btn.addEventListener('keydown', event => {
+        const keys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
+        if (!keys.includes(event.key)) return;
+
+        event.preventDefault();
+        const currentIndex = Array.from(tabButtons).indexOf(btn);
+        let nextIndex = currentIndex;
+
+        if (event.key === 'ArrowUp') nextIndex = Math.max(0, currentIndex - 1);
+        if (event.key === 'ArrowDown') nextIndex = Math.min(tabButtons.length - 1, currentIndex + 1);
+        if (event.key === 'Home') nextIndex = 0;
+        if (event.key === 'End') nextIndex = tabButtons.length - 1;
+
+        tabButtons[nextIndex].focus();
+      });
+    });
+
+    quickNavButtons.forEach(btn => {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+      btn.setAttribute('type', 'button');
+    });
+
+    tabJumpButtons.forEach(btn => {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tabJump));
+      btn.setAttribute('type', 'button');
+    });
+
+    function readControlValue(el) {
+      return el.type === 'checkbox' ? el.checked : el.value;
+    }
+
+    function writeControlValue(el, value) {
+      if (el.type === 'checkbox') {
+        el.checked = value === 'true';
+      } else {
+        el.value = value;
+      }
+    }
+
+    function persistControl(el) {
+      save(el.dataset.key, readControlValue(el));
+      updateProgress();
+      updateNextAction();
+      preparePrintOverview();
+    }
+
+    saveElements.forEach(el => {
+      const key = el.dataset.key;
+      const saved = load(key);
+
+      if (saved !== null) {
+        writeControlValue(el, saved);
+      }
+
+      el.addEventListener('input', () => persistControl(el));
+      el.addEventListener('change', () => persistControl(el));
+    });
+
+    function updateProgress() {
+      const checks = document.querySelectorAll('.check-progress');
+      const statuses = document.querySelectorAll('.status-select');
+      const total = checks.length + statuses.length;
+      let done = 0;
+
+      checks.forEach(c => {
+        if (c.checked) done++;
+      });
+
+      statuses.forEach(s => {
+        if (s.value === 'Done') done++;
+      });
+
+      const percent = total ? Math.round((done / total) * 100) : 0;
+      progressBar.style.width = percent + '%';
+      progressText.textContent = percent + '% complete';
+      return { done, total, percent };
+    }
+
+    function updateNextAction() {
+      const next = timelineSteps.find(step => {
+        const control = document.querySelector(`.status-select[data-key="${step.key}"]`);
+        return !control || control.value !== 'Done';
+      });
+
+      const complete = {
+        phase: 'Trip complete',
+        deadline: 'Done',
+        action: 'All tracked timeline steps are marked done. Keep the apostilled packet flat, clean, and together.',
+        risk: 'The remaining work is recordkeeping and official translation.'
+      };
+
+      const step = next || complete;
+      currentPhase.textContent = step.phase;
+      nextDeadline.textContent = step.deadline;
+      nextActionText.textContent = step.action;
+      nextRiskText.textContent = step.risk;
+    }
+
+    function parseTimeToMinutes(value) {
+      if (!value) return null;
+      const cleaned = value.trim().toUpperCase().replace(/\./g, '').replace(/\s+/g, ' ');
+      const match = cleaned.match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?$/);
+      if (!match) return null;
+
+      let hour = parseInt(match[1], 10);
+      let minute = match[2] ? parseInt(match[2], 10) : 0;
+      const ampm = match[3];
+
+      if (minute < 0 || minute > 59) return null;
+
+      if (ampm && (hour < 1 || hour > 12)) return null;
+      if (!ampm && (hour < 0 || hour > 23)) return null;
+
+      if (ampm === 'PM' && hour !== 12) hour += 12;
+      if (ampm === 'AM' && hour === 12) hour = 0;
+
+      if (!ampm && hour > 0 && hour < 8) hour += 12;
+
+      return hour * 60 + minute;
+    }
+
+    function getRiskMessage(minutes) {
+      const t1215 = 12 * 60 + 15;
+      const t1245 = 12 * 60 + 45;
+      const t115 = 13 * 60 + 15;
+
+      if (minutes === null) {
+        return {
+          level: 'green',
+          text: 'Status: Good if you leave Norwalk by 12:15 p.m.'
+        };
+      }
+
+      if (minutes <= t1215) {
+        return {
+          level: 'green',
+          text: 'Status: Good. You protected the Downtown apostille window.'
+        };
+      }
+
+      if (minutes <= t1245) {
+        return {
+          level: 'yellow',
+          text: 'Status: Tight. Go straight to Downtown. No stops.'
+        };
+      }
+
+      if (minutes <= t115) {
+        return {
+          level: 'orange',
+          text: 'Status: Risky. Apostille may still work, but you have little margin.'
+        };
+      }
+
+      return {
+        level: 'red',
+        text: 'Status: Bad. Still try, but same-day apostille is now a gamble.'
+      };
+    }
+
+    function updateRisk() {
+      const input = document.getElementById('norwalkLeaveTime').value;
+      const minutes = parseTimeToMinutes(input);
+      const risk = getRiskMessage(minutes);
+      const steps = {
+        green: document.getElementById('riskGreen'),
+        yellow: document.getElementById('riskYellow'),
+        orange: document.getElementById('riskOrange'),
+        red: document.getElementById('riskRed')
+      };
+
+      Object.values(steps).forEach(step => step.classList.remove('active'));
+      steps[risk.level].classList.add('active');
+      riskText.textContent = risk.text;
+      preparePrintOverview();
+    }
+
+    function enhanceTables() {
+      document.querySelectorAll('main table').forEach(table => {
+        if (table.nextElementSibling?.classList.contains('table-hint')) return;
+
+        const hint = document.createElement('p');
+        hint.className = 'table-hint';
+        hint.textContent = 'Scroll table sideways on small screens.';
+        table.insertAdjacentElement('afterend', hint);
+      });
+    }
+
+    function createCell(text) {
+      const cell = document.createElement('td');
+      cell.textContent = text;
+      return cell;
+    }
+
+    function replaceRows(tableBody, rows) {
+      tableBody.replaceChildren(...rows);
+    }
+
+    function preparePrintOverview() {
+      const progress = updateProgress();
+      const printProgress = document.getElementById('printProgress');
+      const printRisk = document.getElementById('printRisk');
+      const printGenerated = document.getElementById('printGenerated');
+      const printTimelineRows = document.getElementById('printTimelineRows');
+      const printChecklistRows = document.getElementById('printChecklistRows');
+      const printChecklistSummary = document.getElementById('printChecklistSummary');
+      const printNotes = document.getElementById('printNotes');
+      const printNextAction = document.getElementById('printNextAction');
+      const printNextDeadline = document.getElementById('printNextDeadline');
+
+      printProgress.textContent = `${progress.percent}% complete`;
+      printNextAction.textContent = nextActionText.textContent;
+      printNextDeadline.textContent = nextDeadline.textContent;
+      printRisk.textContent = riskText.textContent.replace(/^Status:/, 'Traffic risk:');
+      printGenerated.textContent = `Prepared ${new Date().toLocaleString([], {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      })}`;
+
+      const timelineRows = Array.from(document.querySelectorAll('#timeline .time-row')).map(row => {
+        const tr = document.createElement('tr');
+        tr.append(
+          createCell(row.querySelector('.time')?.textContent.trim() || ''),
+          createCell(row.querySelector('h3')?.textContent.trim() || ''),
+          createCell(row.querySelector('.status-select')?.value || 'Not started')
+        );
+        return tr;
+      });
+      replaceRows(printTimelineRows, timelineRows);
+
+      const checks = Array.from(document.querySelectorAll('.check-progress'));
+      const checkedCount = checks.filter(item => item.checked).length;
+      printChecklistSummary.textContent = `${checkedCount} of ${checks.length} checklist items complete.`;
+
+      const checklistRows = checks.map(item => {
+        const tr = document.createElement('tr');
+        const label = document.querySelector(`label[for="${item.id}"]`);
+        tr.append(
+          createCell(label?.textContent.trim() || item.dataset.key),
+          createCell(item.checked ? 'Complete' : 'Open')
+        );
+        return tr;
+      });
+      replaceRows(printChecklistRows, checklistRows);
+
+      const notes = Array.from(document.querySelectorAll('#notes textarea'))
+        .map(area => {
+          const title = area.closest('.card')?.querySelector('h3')?.textContent.trim() || 'Notes';
+          const value = area.value.trim();
+          return value ? `${title}\n${value}` : '';
+        })
+        .filter(Boolean);
+      printNotes.textContent = notes.length ? notes.join('\n\n') : 'No notes entered.';
+    }
+
+    riskBtn.addEventListener('click', updateRisk);
+    document.getElementById('norwalkLeaveTime').addEventListener('input', updateRisk);
+    printBtn.addEventListener('click', () => {
+      preparePrintOverview();
+      window.print();
+    });
+    window.addEventListener('beforeprint', preparePrintOverview);
+
+    resetBtn.addEventListener('click', () => {
+      const ok = confirm('Reset saved progress and notes for this tracker?');
+      if (!ok) return;
+      try {
+        Object.keys(localStorage).forEach(key => {
+          if (key.startsWith(storagePrefix)) localStorage.removeItem(key);
+        });
+      } catch (error) {
+        saveElements.forEach(el => writeControlValue(el, ''));
+      }
+      location.reload();
+    });
+
+    const savedTheme = load('theme');
+    const preferredTheme = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    setTheme(savedTheme || preferredTheme);
+
+    const savedTab = load('activeTab');
+    activateTab(savedTab || 'overview', false);
+
+    enhanceTables();
+    updateProgress();
+    updateNextAction();
+    updateRisk();
+    preparePrintOverview();
+  </script>
+</body>
+</html>
